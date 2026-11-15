@@ -24,13 +24,6 @@ dependencies:
   espressif/esp_lv_decoder: '*'
   #espressif/esp_mmap_assets: '*'
   #espressif/esp_lv_fs: '*'
-
-  #espressif/esp_wifi_remote: ^1.2.2
-  espressif/esp_wifi_remote: 0.8.5    
-  #esp_hosted(and esp_wifi_remote) version should be matched with C6 firmware version
-  #espressif/esp_hosted: ^2.8.3 
-  espressif/esp_hosted: 1.4.0
-  
   
   chmorgan/esp-audio-player: ^1.0.7
   chmorgan/esp-file-iterator: ^1.0.0
@@ -40,6 +33,24 @@ dependencies:
   #espressif/esp_image_effects: ^1.0.1
   #espressif/esp_audio_codec: ^2.4.1
 
+
+  ## The ESP32-P4 has no radio. esp_wifi_remote forwards the esp_wifi API and the BLE
+  ## HCI to the on-board ESP32-C6 over SDIO through esp_hosted.
+  # esp_hosted(and esp_wifi_remote) version should be matched with C6 firmware version
+  #espressif/esp_wifi_remote: 0.8.5    
+  #espressif/esp_hosted: 1.4.0
+  #ESP32C6-WiFi-SDIO-Interface-v2.12.6 ( official release ) from M5Bunner
+  espressif/esp_wifi_remote: 
+    version: ^1.6.0
+    rules:
+      - if: "target in [esp32p4]" 
+  espressif/esp_hosted: 
+    version: 2.12.6
+    rules:
+      - if: "target in [esp32p4]"
+  #espressif/esp_wifi_remote: ^1.6.0
+  #espressif/esp_hosted: ^3.0.0
+  
   espressif/usb_host_hid: ^1.0.3
   espressif/esp_tinyusb: ^2.1.1
   espressif/esp-dsp: 

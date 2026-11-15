@@ -378,7 +378,7 @@ void AppSettings::_buildToolsPage()
         lv_obj_remove_flag(tile, LV_OBJ_FLAG_SCROLLABLE);
         lv_obj_add_flag(tile, LV_OBJ_FLAG_CLICKABLE);
         lv_obj_add_event_cb(tile, _toolLoraChat_cb, LV_EVENT_CLICKED, this);
-
+#if 0
         // Official LoRa logo.
         lv_obj_t* icon = lv_image_create(tile);
         lv_image_set_src(icon, &lora_logo);
@@ -392,6 +392,7 @@ void AppSettings::_buildToolsPage()
         lv_obj_set_style_text_font(name, zh_font_30(), 0);
         lv_obj_set_style_text_color(name, lv_color_hex(C_TEXT), 0);
         lv_obj_align(name, LV_ALIGN_LEFT_MID, 12 + 130 + 16, 0);
+#endif        
     }
 
     // Row 3: email (fetch unread messages from hermes :8766/unread_emails).
@@ -930,7 +931,7 @@ void AppSettings::_fxFetch()
 {
     if (g_fx_fetching.exchange(true)) return;  // already in flight
 
-    std::string host = GetHAL()->getConfig("svc_host", "");
+    std::string host = GetHAL()->getConfig("svc_host", "");// Defaults to the same as the home page (no NVS configuration in the emulator)
     std::string url  = "http://" + host + ":8766/rate";
 
     bool spawned = GetHAL()->tryRunDetached([url]() {

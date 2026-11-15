@@ -4,7 +4,6 @@
  * SPDX-License-Identifier: MIT
  */
 #include "hal/hal_esp32.h"
-#include "../utils/task_controller/task_controller.h"
 #include <mooncake_log.h>
 #include <vector>
 #include <driver/gpio.h>
@@ -87,9 +86,8 @@ typedef enum {
  */
 int app_video_open(char* dev, example_fmt_t init_fmt)
 {
-    struct v4l2_format default_format;
-    struct v4l2_capability capability;
-    const int type = V4L2_BUF_TYPE_VIDEO_CAPTURE;
+    struct v4l2_capability capability = {0};
+    struct v4l2_format format = {.type = V4L2_BUF_TYPE_VIDEO_CAPTURE};
 
     int fd = open(dev, O_RDONLY);
     if (fd < 0) {
@@ -108,26 +106,39 @@ int app_video_open(char* dev, example_fmt_t init_fmt)
     ESP_LOGI(TAG, "card:    %s", capability.card);
     ESP_LOGI(TAG, "bus:     %s", capability.bus_info);
 
-    memset(&default_format, 0, sizeof(struct v4l2_format));
-    default_format.type = type;
-    if (ioctl(fd, VIDIOC_G_FMT, &default_format) != 0) {
+    if (ioctl(fd, VIDIOC_G_FMT, &format) != 0) {
         ESP_LOGE(TAG, "failed to get format");
         goto exit_0;
     }
 
-    ESP_LOGI(TAG, "width=%" PRIu32 " height=%" PRIu32, default_format.fmt.pix.width, default_format.fmt.pix.height);
-
-    if (default_format.fmt.pix.pixelformat != init_fmt) {
-        struct v4l2_format format = {.type = type,
-                                     .fmt  = {.pix = {.width       = default_format.fmt.pix.width,
-                                                      .height      = default_format.fmt.pix.height,
-                                                      .pixelformat = init_fmt}}};
-
-        if (ioctl(fd, VIDIOC_S_FMT, &format) != 0) {
-            ESP_LOGE(TAG, "failed to set format");
+    if (format.fmt.pix.pixelformat != init_fmt) {
+        struct v4l2_format requested = {};
+        requested.type = format.type;
+        requested.fmt.pix.width = format.fmt.pix.width;
+        requested.fmt.pix.height = format.fmt.pix.height;
+        requested.fmt.pix.pixelformat = init_fmt;
+        if (ioctl(fd, VIDIOC_S_FMT, &requested) != 0 ||
+                ioctl(fd, VIDIOC_G_FMT, &format) != 0) {
+            ESP_LOGE(TAG, "failed to negotiate capture format: %s", strerror(errno));
             goto exit_0;
         }
     }
+
+    ESP_LOGI(TAG, "Negotiated format: got=0x%08" PRIx32
+            " expected=0x%08" PRIx32 " size=%" PRIu32 "x%" PRIu32
+            " sizeimage=%" PRIu32,
+            format.fmt.pix.pixelformat, (uint32_t)init_fmt,
+            format.fmt.pix.width, format.fmt.pix.height,
+            format.fmt.pix.sizeimage);
+
+    if (format.fmt.pix.pixelformat != init_fmt || !format.fmt.pix.width ||
+            !format.fmt.pix.height ) {
+        ESP_LOGE(TAG, "unsupported capture format or frame size");
+        goto exit_0;
+    }
+
+    ESP_LOGI(TAG, "Capture: %" PRIu32 "x%" PRIu32 ", format=0x%08" PRIx32 ", sizeimage=%" PRIu32,
+             format.fmt.pix.width, format.fmt.pix.height, format.fmt.pix.pixelformat, format.fmt.pix.sizeimage);
 
     return fd;
 exit_0:
@@ -244,10 +255,10 @@ void app_camera_display(void* arg)
     static image_t* img_show;  // 初始化静态变量时不能使用非常量表达式
     if (img_show == NULL) {
         img_show    = (image_t*)malloc(sizeof(image_t));
-        img_show->w = 720,            // screen_width;
-                                      // img_show->h = 720, // screen_height;
-            img_show->h      = 1280,  // screen_height;
-            img_show->pixfmt = PIXFORMAT_RGB565;
+        img_show->w = 720,        // screen_width;
+                                  // img_show->h = 720, // screen_height;
+        img_show->h      = 1280,  // screen_height;
+        img_show->pixfmt = PIXFORMAT_RGB565;
         img_show->size       = img_show->w * img_show->h * img_show->bpp;
         img_show_data        = (uint8_t*)heap_caps_calloc(img_show_size, 1, MALLOC_CAP_DMA | MALLOC_CAP_SPIRAM);
         img_show->data       = img_show_data + img_offset;

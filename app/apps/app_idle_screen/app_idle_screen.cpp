@@ -4,7 +4,6 @@
 #include <ctime>
 #include <mooncake_log.h>
 //#include "../app_home/app_home.h"
-#include <apps/app_voice_input/app_voice_input.h>
 #include <apps/utils/ui/app_theme.h>
 
 
@@ -50,12 +49,13 @@ void AppIdleScreen::onPause()
 
 void AppIdleScreen::onRunning()
 {
+#if 0//     
     // Don't cover an in-progress voice-input session (recording / result overlay).
     if (AppVoiceInput::isMicActive()) {
         if (_overlay) _hide();
         return;
     }
-
+#endif
     uint32_t idle_ms = lv_display_get_inactive_time(nullptr);
     if (!_overlay) {
         if (idle_ms >= IDLE_MS) _show();

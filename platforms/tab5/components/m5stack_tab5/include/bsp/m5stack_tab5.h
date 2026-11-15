@@ -765,7 +765,7 @@ esp_io_expander_handle_t bsp_io_expander1_init(void);
  *  @brief BSP API for sensors
  *  @{
  */
-
+#if 0 //
 /**************************************************************************************************
 *
 * Sensors API
@@ -776,7 +776,7 @@ esp_io_expander_handle_t bsp_io_expander1_init(void);
 * More information in display_sensors example
 *
 **************************************************************************************************/
-#if 0
+
 /**
  * @brief BSP sensor configuration structure
  */

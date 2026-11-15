@@ -12,7 +12,6 @@
 //#include <src/core/lv_obj.h>
 #include <cstdint>
 #include <nlohmann/json.hpp>
-#include <apps/app_voice_input/app_voice_input.h>
 #include <apps/app_ha/ha_weather.h>
 #include <apps/app_settings/app_settings.h>
 
@@ -917,10 +916,10 @@ void LauncherView::_netTa_cb(lv_event_t* e)
     if (code == LV_EVENT_FOCUSED) {
         lv_keyboard_set_textarea(self->_net_kb, ta);
         lv_obj_clear_flag(self->_net_kb, LV_OBJ_FLAG_HIDDEN);
-        AppVoiceInput::requestVoiceInput(ta, 300);
+        //AppVoiceInput::requestVoiceInput(ta, 300);
     } else if (code == LV_EVENT_DEFOCUSED) {
         lv_obj_add_flag(self->_net_kb, LV_OBJ_FLAG_HIDDEN);
-        AppVoiceInput::dismissMicButton();
+        //AppVoiceInput::dismissMicButton();
     }
 }
 

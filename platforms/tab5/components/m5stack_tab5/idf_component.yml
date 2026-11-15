@@ -54,7 +54,7 @@ dependencies:
 
   #espressif/esp_video: ">=2.0,<2.4" # 2.4.0 fails to compile against the CI IDF (ISP_LL_EVENT_ERROR_MASK undeclared) 
   espressif/esp_video: 
-    version: ^2.5
+    version: ^2.6
     public: true
 
 # usb host support  

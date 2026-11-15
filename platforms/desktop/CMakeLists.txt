@@ -79,12 +79,16 @@ file(GLOB_RECURSE APP_DESKTOP_BUILD_SRCS
     "${CMAKE_CURRENT_LIST_DIR}/*.cc"
     "${CMAKE_CURRENT_LIST_DIR}/*.c"
 )
+
 list(FILTER APP_DESKTOP_BUILD_SRCS EXCLUDE REGEX "build.*/.*")
+
 add_executable(app_desktop_build ${APP_DESKTOP_BUILD_SRCS} ${APP_LAYER_SRCS})
+
 target_include_directories(app_desktop_build PUBLIC
     ${APP_LAYER_INCS}
     "${TAB5_DEPENDENCIES_DIR}/nlohmann_json/single_include"
 )
+
 target_link_libraries(app_desktop_build PUBLIC 
     mooncake 
     mooncake_log
@@ -96,6 +100,19 @@ target_link_libraries(app_desktop_build PUBLIC
     pthread
     nlohmann_json
 )
+
+if(WIN32)
+    # The SDL2 VC development package stores headers directly in include/,
+    # while LVGL's SDL driver includes them as <SDL2/SDL.h>. The Windows
+    # build helper creates this compatibility directory in the build tree.
+    target_include_directories(app_desktop_build PRIVATE
+        ${CMAKE_BINARY_DIR}/sdl2-headers
+    )
+endif()
+
+if(UNIX)
+    target_link_libraries(app_desktop_build PUBLIC pthread)
+endif()
 
 # 设置构建路径
 set(CMAKE_BINARY_DIR ${CMAKE_SOURCE_DIR}/build/desktop)
