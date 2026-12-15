@@ -1,7 +1,7 @@
 // Desktop stub for <driver/gpio.h> from ESP-IDF. app_unit_puzzle uses a few
 // gpio_* symbols and GPIO_NUM_* constants; the desktop build doesn't drive
 // real pins, so all of them are no-ops / inert integers. Lives under
-// desktop/compat/driver/ so `#include <driver/gpio.h>` resolves on desktop.
+// desktop/mock/driver/ so `#include <driver/gpio.h>` resolves on desktop.
 
 #pragma once
 #include <cstdint>

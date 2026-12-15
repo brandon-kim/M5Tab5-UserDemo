@@ -30,7 +30,7 @@ void HalDesktop::audioPlay(std::vector<int16_t>& data, bool async)
     static SDL_AudioDeviceID deviceId = 0;
     static std::mutex audioMutex;
 
-    // 音频初始化 & 打开设备（只执行一次）
+    // Initialize audio & open device (execute only once)
     std::call_once(initFlag, []() {
         if (!(SDL_WasInit(SDL_INIT_AUDIO) & SDL_INIT_AUDIO)) {
             if (SDL_InitSubSystem(SDL_INIT_AUDIO) < 0) {
@@ -55,7 +55,7 @@ void HalDesktop::audioPlay(std::vector<int16_t>& data, bool async)
         }
     });
 
-    // 若设备打开失败，直接返回
+    // If opening the device fails, return immediately
     if (deviceId == 0) return;
 
     // 异步线程提交音频数据

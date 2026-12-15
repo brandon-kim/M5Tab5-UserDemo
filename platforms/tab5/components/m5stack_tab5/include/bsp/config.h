@@ -14,3 +14,6 @@
 #if !defined(BSP_CONFIG_NO_GRAPHIC_LIB) // Check if the symbol is not coming from compiler definitions (-D...)
 #define BSP_CONFIG_NO_GRAPHIC_LIB (0)
 #endif
+
+
+#define  CONFIG_M5TAB5_USERDEMO    1//M5Tab5-UserDemo

@@ -69,7 +69,7 @@ file(GLOB_RECURSE APP_LAYER_SRCS
 )
 set(APP_LAYER_INCS
     "${TAB5_PROJECT_ROOT}/app/"
-    "${CMAKE_CURRENT_LIST_DIR}/compat/"
+    "${CMAKE_CURRENT_LIST_DIR}/mock/"
 )
 
 # (exclude any build/ subtree to avoid picking up CMake's own
