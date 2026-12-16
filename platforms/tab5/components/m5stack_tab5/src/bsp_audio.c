@@ -47,7 +47,7 @@ esp_err_t bsp_audio_init(const i2s_std_config_t *i2s_config)
     }
 
     /* Setup I2S peripheral */
-    i2s_chan_config_t chan_cfg = I2S_CHANNEL_DEFAULT_CONFIG(CONFIG_BSP_I2S_NUM, I2S_ROLE_MASTER);
+    i2s_chan_config_t chan_cfg = I2S_CHANNEL_DEFAULT_CONFIG(BSP_I2S_NUM, I2S_ROLE_MASTER);
     chan_cfg.auto_clear = true; // Auto clear the legacy data in the DMA buffer
     BSP_ERROR_CHECK_RETURN_ERR(i2s_new_channel(&chan_cfg, &i2s_tx_chan, &i2s_rx_chan));
 
@@ -67,7 +67,7 @@ esp_err_t bsp_audio_init(const i2s_std_config_t *i2s_config)
     }
 
     audio_codec_i2s_cfg_t i2s_cfg = {
-        .port = CONFIG_BSP_I2S_NUM,
+        .port = BSP_I2S_NUM,
         .rx_handle = i2s_rx_chan,
         .tx_handle = i2s_tx_chan,
     };
@@ -179,7 +179,7 @@ esp_codec_dev_handle_t bsp_audio_codec_microphone_init(void)
     return esp_codec_dev_new(&codec_dev_cfg);
 }
 
-#if 1//M5Tab5-UserDemo
+#if defined(CONFIG_M5TAB5_USERDEMO) && (CONFIG_M5TAB5_USERDEMO==1)
 static esp_codec_dev_handle_t play_dev_handle;
 static esp_codec_dev_handle_t record_dev_handle;
 static bsp_codec_config_t     g_codec_handle;

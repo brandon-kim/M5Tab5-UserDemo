@@ -21,6 +21,8 @@ static constexpr int16_t _btn_up_pos_x   = 505;
 static constexpr int16_t _btn_up_pos_y   = 314;
 static constexpr int16_t _btn_down_pos_x = 599;
 static constexpr int16_t _btn_down_pos_y = 314;
+static constexpr int16_t _btn_w          = 81;
+static constexpr int16_t _btn_h          = 85;
 
 static constexpr int16_t _midi_up   = 64 + 24;
 static constexpr int16_t _midi_down = 60 + 24;
@@ -37,7 +39,7 @@ void PanelSpeakerVolume::init(lv_obj_t* parent)
 
     _btn_up = std::make_unique<Container>(_parent);
     _btn_up->align(LV_ALIGN_CENTER, _btn_up_pos_x, _btn_up_pos_y);
-    _btn_up->setSize(81, 85);
+    _btn_up->setSize(_btn_w, _btn_h);
     _btn_up->setOpa(0);
     _btn_up->onClick().connect([&]() {
         // Animation
@@ -61,7 +63,7 @@ void PanelSpeakerVolume::init(lv_obj_t* parent)
 
     _btn_down = std::make_unique<Container>(_parent);
     _btn_down->align(LV_ALIGN_CENTER, _btn_down_pos_x, _btn_down_pos_y);
-    _btn_down->setSize(81, 85);
+    _btn_down->setSize(_btn_w, _btn_h);
     _btn_down->setOpa(0);
     _btn_down->onClick().connect([&]() {
         // Animation

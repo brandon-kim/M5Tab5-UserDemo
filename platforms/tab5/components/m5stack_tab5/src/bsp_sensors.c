@@ -7,7 +7,7 @@
 #include "bsp_err_check.h"
 #include "bsp/m5stack_tab5.h"
 
-#if 0//
+#if !defined(CONFIG_M5TAB5_USERDEMO) || (CONFIG_M5TAB5_USERDEMO==0)
 #include "bmi270.h"
 
 static const char *TAG = "M5Stack Tab5";
@@ -39,4 +39,4 @@ esp_err_t bsp_sensor_init(const bsp_sensor_config_t *cfg, sensor_handle_t *senso
 
     return err;
 }
-#endif
+#endif //#if !defined(CONFIG_M5TAB5_USERDEMO) || (CONFIG_M5TAB5_USERDEMO==0)

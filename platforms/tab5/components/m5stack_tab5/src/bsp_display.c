@@ -576,11 +576,14 @@ static esp_err_t bsp_touch_exit_sleep(void)
 #endif // (BSP_CONFIG_NO_GRAPHIC_LIB == 0)
 
 #if (BSP_CONFIG_NO_GRAPHIC_LIB == 0)
+#define LCD_BPP                 (CONFIG_LV_COLOR_DEPTH / 8U)
+#define ALIGN_UP(val, align)    (((val) + ((align) - 1U)) & ~((align) - 1U))
+#define ALIGN_PIXELS_L2(px)     (ALIGN_UP((px) * LCD_BPP, CONFIG_CACHE_L2_CACHE_LINE_SIZE) / LCD_BPP)
 lv_display_t *bsp_display_start(void)
 {
     bsp_display_cfg_t cfg = {
         .lvgl_port_cfg = ESP_LVGL_PORT_INIT_CONFIG(),
-        .buffer_size = BSP_LCD_H_RES * CONFIG_BSP_LCD_DRAW_BUF_HEIGHT,
+        .buffer_size = ALIGN_PIXELS_L2(BSP_LCD_H_RES * CONFIG_BSP_LCD_DRAW_BUF_HEIGHT),
 #if CONFIG_BSP_LCD_DRAW_BUF_DOUBLE
         .double_buffer = 1,
 #else

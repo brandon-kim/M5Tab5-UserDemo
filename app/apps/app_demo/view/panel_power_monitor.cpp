@@ -21,6 +21,12 @@ static constexpr int16_t _label_current_pos_x = -442;
 static constexpr int16_t _label_current_pos_y = -303;
 static constexpr uint32_t _label_color        = 0x333333;
 
+static constexpr int16_t _chg_arrow_up_pos_x           = 286;
+static constexpr int16_t _chg_arrow_up_pos_y           = -281;
+static constexpr int16_t _chg_arrow_down_pos_x         = 216;
+static constexpr int16_t _chg_arrow_down_pos_y         = -264;
+static const lv_image_dsc_t* const _chg_arrow_up_img   = &chg_arrow_up;
+static const lv_image_dsc_t* const _chg_arrow_down_img = &chg_arrow_down;
 void PanelPowerMonitor::init(lv_obj_t* parent)
 {
     _parent = parent;
@@ -43,12 +49,12 @@ void PanelPowerMonitor::init(lv_obj_t* parent)
     _label_cpu_temp->setTextFont(&lv_font_montserrat_18);
 
     _img_chg_arrow_up = std::make_unique<Image>(_parent);
-    _img_chg_arrow_up->align(LV_ALIGN_CENTER, 286, -281);
-    _img_chg_arrow_up->setSrc(&chg_arrow_up);
+    _img_chg_arrow_up->align(LV_ALIGN_CENTER, _chg_arrow_up_pos_x, _chg_arrow_up_pos_y);
+    _img_chg_arrow_up->setSrc(_chg_arrow_up_img);
 
     _img_chg_arrow_down = std::make_unique<Image>(_parent);
-    _img_chg_arrow_down->align(LV_ALIGN_CENTER, 216, -264);
-    _img_chg_arrow_down->setSrc(&chg_arrow_down);
+    _img_chg_arrow_down->align(LV_ALIGN_CENTER, _chg_arrow_down_pos_x, _chg_arrow_down_pos_y);
+    _img_chg_arrow_down->setSrc(_chg_arrow_down_img);
 }
 
 void PanelPowerMonitor::update(bool isStacked)

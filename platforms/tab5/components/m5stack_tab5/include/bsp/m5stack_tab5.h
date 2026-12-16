@@ -21,10 +21,11 @@
 #include "driver/i2s_std.h"
 #include "esp_codec_dev.h"
 #include "bsp/display.h"
+#include "bsp/touch.h"
 #include "esp_io_expander.h"
-#if 0
+#if !defined(CONFIG_M5TAB5_USERDEMO) || (CONFIG_M5TAB5_USERDEMO==0)
 #include "iot_sensor_hub.h"
-#endif
+#endif //#if !defined(CONFIG_M5TAB5_USERDEMO) || (CONFIG_M5TAB5_USERDEMO==0)
 
 #if (BSP_CONFIG_NO_GRAPHIC_LIB == 0)
 #include "lvgl.h"
@@ -73,10 +74,12 @@
  *  @{
  */
 /* SYS I2C */
+#define BSP_I2C_NUM     CONFIG_BSP_I2C_NUM
 #define BSP_I2C_SCL     (GPIO_NUM_32)
 #define BSP_I2C_SDA     (GPIO_NUM_31)
+
 /* EXT I2C */
-#define BSP_EXT_I2C_NUM 1
+#define BSP_EXT_I2C_NUM (BSP_I2C_NUM==1? 0:1)
 #define BSP_EXT_I2C_SCL ( GPIO_NUM_54 )
 #define BSP_EXT_I2C_SDA ( GPIO_NUM_53 )
 /** @} */ // end of i2c
@@ -129,7 +132,7 @@
 #define BSP_I2S_DSIN         (GPIO_NUM_28)
 #define BSP_POWER_AMP_IO     (GPIO_NUM_NC)
 #define BSP_SPEAKER_EN       (IO_EXPANDER0_SPK_EN)
-#define BSP_I2S_SAMPLE_RATE   ( 44100 )
+#define BSP_I2S_SAMPLE_RATE   ( 48000 )
 /** @} */ // end of audio
 
 /** @defgroup g04_display Display and Touch
@@ -170,8 +173,8 @@
 #define BSP_SD_D1            (GPIO_NUM_40)
 #define BSP_SD_D2            (GPIO_NUM_41)
 #define BSP_SD_D3            (GPIO_NUM_42)
-#define BSP_SD_CMD           (GPIO_NUM_44)
 #define BSP_SD_CLK           (GPIO_NUM_43)
+#define BSP_SD_CMD           (GPIO_NUM_44)
 #define BSP_SD_DET           (GPIO_NUM_NC)
 #define BSP_SD_SPI_CLK       (GPIO_NUM_43)
 #define BSP_SD_SPI_MISO      (GPIO_NUM_39)
@@ -203,6 +206,7 @@ extern "C" {
  * esp_codec_dev_close(spk_codec_dev);
  * \endcode
  **************************************************************************************************/
+#define BSP_I2S_NUM 1
 
 /**
  * @brief Init audio
@@ -241,7 +245,7 @@ esp_codec_dev_handle_t bsp_audio_codec_speaker_init(void);
  */
 esp_codec_dev_handle_t bsp_audio_codec_microphone_init(void);
 
-#if 1//M5Tab5-UserDemo
+#if defined(CONFIG_M5TAB5_USERDEMO) && (CONFIG_M5TAB5_USERDEMO==1)
 
 typedef esp_err_t ( *bsp_i2s_read_fn )( void *audio_buffer, size_t len, size_t *bytes_read, uint32_t timeout_ms );
 typedef esp_err_t ( *bsp_i2s_write_fn )( void *audio_buffer, size_t len, size_t *bytes_written, uint32_t timeout_ms );
@@ -286,8 +290,6 @@ uint8_t             bsp_codec_feed_channel( void );
  * I2C interface
  *
  **************************************************************************************************/
-#define BSP_I2C_NUM     CONFIG_BSP_I2C_NUM
-
 /**
  * @brief Init I2C driver
  *
@@ -355,7 +357,7 @@ esp_err_t bsp_i2c_scan( i2c_master_bus_handle_t i2c_handle );
  *      - ESP_FAIL if partition can not be mounted
  *      - other error codes
  */
-esp_err_t bsp_spiffs_mount(void);
+extern esp_err_t bsp_storage_mount(void);
 
 /**
  * @brief Unmount SPIFFS from virtual file system
@@ -368,7 +370,13 @@ esp_err_t bsp_spiffs_mount(void);
  *      - ESP_FAIL if partition can not be mounted
  *      - other error codes
  */
-esp_err_t bsp_spiffs_unmount(void);
+extern esp_err_t bsp_storage_unmount(void);
+
+extern esp_err_t bsp_storage_info(  size_t *total_size, size_t *used_size);
+
+extern const char * bsp_storage_path( void );
+extern const char * bsp_storage_label( void );
+
 
 /**************************************************************************************************
  *
@@ -384,6 +392,7 @@ esp_err_t bsp_spiffs_unmount(void);
  **************************************************************************************************/
 #define BSP_SD_MOUNT_POINT      CONFIG_BSP_SD_MOUNT_POINT
 #define BSP_SDSPI_HOST          (SPI3_HOST)
+#define BSP_SD_MAX_FILES        (5)
 
 /**
  * @brief BSP SD card configuration structure
@@ -407,7 +416,7 @@ typedef struct {
  *      - ESP_FAIL if partition can not be mounted
  *      - other error codes from SDMMC or SPI drivers, SDMMC protocol, or FATFS drivers
  */
-esp_err_t bsp_sdcard_mount(void);
+extern esp_err_t bsp_sdcard_mount(void);
 
 /**
  * @brief Unmount microSD card from virtual file system
@@ -420,22 +429,24 @@ esp_err_t bsp_sdcard_mount(void);
  *      - ESP_FAIL if partition can not be mounted
  *      - other error codes from wear levelling library, SPI flash driver, or FATFS drivers
  */
-esp_err_t bsp_sdcard_unmount(void);
+extern esp_err_t bsp_sdcard_unmount(void);
 
 /**
  * @brief Get SD card handle
  *
  * @return SD card handle
  */
-sdmmc_card_t *bsp_sdcard_get_handle(void);
+extern sdmmc_card_t *bsp_sdcard_get_handle(void);
 
+
+extern esp_err_t bsp_sdcard_info( size_t *total_size, size_t *used_size );
 /**
  * @brief Get SD card MMC host config
  *
  * @param slot SD card slot
  * @param config Structure which will be filled
  */
-void bsp_sdcard_get_sdmmc_host(const int slot, sdmmc_host_t *config);
+extern void bsp_sdcard_get_sdmmc_host(const int slot, sdmmc_host_t *config);
 
 /**
  * @brief Get SD card SPI host config
@@ -443,7 +454,7 @@ void bsp_sdcard_get_sdmmc_host(const int slot, sdmmc_host_t *config);
  * @param slot SD card slot
  * @param config Structure which will be filled
  */
-void bsp_sdcard_get_sdspi_host(const int slot, sdmmc_host_t *config);
+extern void bsp_sdcard_get_sdspi_host(const int slot, sdmmc_host_t *config);
 
 /**
  * @brief Get SD card MMC slot config
@@ -451,7 +462,7 @@ void bsp_sdcard_get_sdspi_host(const int slot, sdmmc_host_t *config);
  * @param slot SD card slot
  * @param config Structure which will be filled
  */
-void bsp_sdcard_sdmmc_get_slot(const int slot, sdmmc_slot_config_t *config);
+extern void bsp_sdcard_sdmmc_get_slot(const int slot, sdmmc_slot_config_t *config);
 
 /**
  * @brief Get SD card SPI slot config
@@ -459,7 +470,7 @@ void bsp_sdcard_sdmmc_get_slot(const int slot, sdmmc_slot_config_t *config);
  * @param spi_host SPI host ID
  * @param config Structure which will be filled
  */
-void bsp_sdcard_sdspi_get_slot(const spi_host_device_t spi_host, sdspi_device_config_t *config);
+extern void bsp_sdcard_sdspi_get_slot(const spi_host_device_t spi_host, sdspi_device_config_t *config);
 
 /**
  * @brief Mount microSD card to virtual file system (MMC mode)
@@ -473,7 +484,7 @@ void bsp_sdcard_sdspi_get_slot(const spi_host_device_t spi_host, sdspi_device_co
  *      - ESP_FAIL if partition cannot be mounted
  *      - other error codes from SDMMC or SPI drivers, SDMMC protocol, or FATFS drivers
  */
-esp_err_t bsp_sdcard_sdmmc_mount(bsp_sdcard_cfg_t *cfg);
+extern esp_err_t bsp_sdcard_sdmmc_mount(bsp_sdcard_cfg_t *cfg);
 
 /**
  * @brief Mount microSD card to virtual file system (SPI mode)
@@ -487,7 +498,13 @@ esp_err_t bsp_sdcard_sdmmc_mount(bsp_sdcard_cfg_t *cfg);
  *      - ESP_FAIL if partition cannot be mounted
  *      - other error codes from SDMMC or SPI drivers, SDMMC protocol, or FATFS drivers
  */
-esp_err_t bsp_sdcard_sdspi_mount(bsp_sdcard_cfg_t *cfg);
+extern esp_err_t bsp_sdcard_sdspi_mount(bsp_sdcard_cfg_t *cfg);
+
+
+extern esp_err_t bsp_usb_msc_sdcard_enable(void);
+
+extern esp_err_t bsp_usb_msc_sdcard_disable(void);
+
 
 /** @} */ // end of storage
 
@@ -765,7 +782,7 @@ esp_io_expander_handle_t bsp_io_expander1_init(void);
  *  @brief BSP API for sensors
  *  @{
  */
-#if 0 //
+#if !defined(CONFIG_M5TAB5_USERDEMO) || (CONFIG_M5TAB5_USERDEMO==0)
 /**************************************************************************************************
 *
 * Sensors API
@@ -795,7 +812,7 @@ typedef struct {
  *     - ESP_OK on success, otherwise returns ESP_ERR_xxx
  */
 esp_err_t bsp_sensor_init(const bsp_sensor_config_t *cfg, sensor_handle_t *sensor_handle);
-#endif
+#endif //#if !defined(CONFIG_M5TAB5_USERDEMO) || (CONFIG_M5TAB5_USERDEMO==0)
 /** @} */ // end of sensors
 
 void bsp_set_speaker_enable(bool enable);
@@ -821,6 +838,8 @@ bool bsp_usb_c_detect( void );
 bool bsp_headphone_detect( void );
 
 
+esp_err_t bsp_get_expander_output( uint8_t *levels);
+esp_err_t bsp_get_expander1_output( uint8_t *levels);
 
 
 #ifdef __cplusplus

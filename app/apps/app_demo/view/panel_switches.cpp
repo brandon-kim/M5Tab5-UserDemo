@@ -31,6 +31,14 @@ static const std::string _toast_msg_usb_a_connected     = "USB-A connected";
 static const std::string _toast_msg_usb_a_disconnected  = "USB-A disconnected";
 static const std::string _toast_msg_hp_connected        = "Headphone connected";
 static const std::string _toast_msg_hp_disconnected     = "Headphone disconnected";
+static constexpr OverlayPos_t _pos_charge_en_sw      = {285, -73};
+static constexpr OverlayPos_t _pos_charge_qc_en_sw   = {285, -181};
+static constexpr OverlayPos_t _pos_ext_5v_en_sw      = {-107, 64};
+static constexpr OverlayPos_t _pos_usba_5v_en_sw     = {-202, -27};
+static constexpr OverlayPos_t _pos_ext_antenna_en_sw = {-383, -191};
+static constexpr OverlayPos_t _pos_usb_c_detect      = {-627, 0};
+static constexpr OverlayPos_t _pos_usb_a_detect      = {-627, -175};
+static constexpr OverlayPos_t _pos_hp_detect         = {-627, 151};
 
 static const ui::Window::KeyFrame_t _kf_ap_msp_close = {-309, -187, 60, 60, 0};
 static const ui::Window::KeyFrame_t _kf_ap_msg_open  = {34, -70, 602, 332, 255};
@@ -170,22 +178,22 @@ void PanelSwitches::init(lv_obj_t* parent)
 {
     _parent = parent;
     _img_charge_en_sw = std::make_unique<Image>(_parent);
-    _img_charge_en_sw->align(LV_ALIGN_CENTER, 285, -73);
+    _img_charge_en_sw->align(LV_ALIGN_CENTER, _pos_charge_en_sw.x, _pos_charge_en_sw.y);
 
     _img_charge_qc_en_sw = std::make_unique<Image>(_parent);
-    _img_charge_qc_en_sw->align(LV_ALIGN_CENTER, 285, -181);
+    _img_charge_qc_en_sw->align(LV_ALIGN_CENTER, _pos_charge_qc_en_sw.x, _pos_charge_qc_en_sw.y);
 
     _img_ext_5v_en_sw = std::make_unique<Image>(_parent);
-    _img_ext_5v_en_sw->align(LV_ALIGN_CENTER, -107, 64);
+    _img_ext_5v_en_sw->align(LV_ALIGN_CENTER, _pos_ext_5v_en_sw.x, _pos_ext_5v_en_sw.y);
 
     _img_usba_5v_en_sw = std::make_unique<Image>(_parent);
-    _img_usba_5v_en_sw->align(LV_ALIGN_CENTER, -202, -27);
+    _img_usba_5v_en_sw->align(LV_ALIGN_CENTER, _pos_usba_5v_en_sw.x, _pos_usba_5v_en_sw.y);
 
     _img_ext_antenna_en_sw = std::make_unique<Image>(_parent);
-    _img_ext_antenna_en_sw->align(LV_ALIGN_CENTER, -383, -191);
+    _img_ext_antenna_en_sw->align(LV_ALIGN_CENTER, _pos_ext_antenna_en_sw.x, _pos_ext_antenna_en_sw.y);
 
     _btn_charge_en_sw = std::make_unique<Container>(_parent);
-    _btn_charge_en_sw->align(LV_ALIGN_CENTER, 285, -73);
+    _btn_charge_en_sw->align(LV_ALIGN_CENTER, _pos_charge_en_sw.x, _pos_charge_en_sw.y);
     _btn_charge_en_sw->setSize(130, 75);
     _btn_charge_en_sw->setOpa(0);
     _btn_charge_en_sw->onClick().connect([&]() {
@@ -197,7 +205,7 @@ void PanelSwitches::init(lv_obj_t* parent)
     });
 
     _btn_charge_qc_en_sw = std::make_unique<Container>(_parent);
-    _btn_charge_qc_en_sw->align(LV_ALIGN_CENTER, 285, -181);
+    _btn_charge_qc_en_sw->align(LV_ALIGN_CENTER, _pos_charge_qc_en_sw.x, _pos_charge_qc_en_sw.y);
     _btn_charge_qc_en_sw->setSize(130, 75);
     _btn_charge_qc_en_sw->setOpa(0);
     _btn_charge_qc_en_sw->onClick().connect([&]() {
@@ -209,7 +217,7 @@ void PanelSwitches::init(lv_obj_t* parent)
     });
 
     _btn_ext_5v_en_sw = std::make_unique<Container>(_parent);
-    _btn_ext_5v_en_sw->align(LV_ALIGN_CENTER, -107, 64);
+    _btn_ext_5v_en_sw->align(LV_ALIGN_CENTER, _pos_ext_5v_en_sw.x, _pos_ext_5v_en_sw.y);
     _btn_ext_5v_en_sw->setSize(130, 75);
     _btn_ext_5v_en_sw->setOpa(0);
     _btn_ext_5v_en_sw->onClick().connect([&]() {
@@ -221,7 +229,7 @@ void PanelSwitches::init(lv_obj_t* parent)
     });
 
     _btn_usba_5v_en_sw = std::make_unique<Container>(_parent);
-    _btn_usba_5v_en_sw->align(LV_ALIGN_CENTER, -202, -27);
+    _btn_usba_5v_en_sw->align(LV_ALIGN_CENTER, _pos_usba_5v_en_sw.x, _pos_usba_5v_en_sw.y);
     _btn_usba_5v_en_sw->setSize(130, 75);
     _btn_usba_5v_en_sw->setOpa(0);
     _btn_usba_5v_en_sw->onClick().connect([&]() {
@@ -233,7 +241,7 @@ void PanelSwitches::init(lv_obj_t* parent)
     });
 
     _btn_ext_antenna_en_sw = std::make_unique<Container>(_parent);
-    _btn_ext_antenna_en_sw->align(LV_ALIGN_CENTER, -383, -191);
+    _btn_ext_antenna_en_sw->align(LV_ALIGN_CENTER, _pos_ext_antenna_en_sw.x, _pos_ext_antenna_en_sw.y);
     _btn_ext_antenna_en_sw->setSize(130, 75);
     _btn_ext_antenna_en_sw->setOpa(0);
     _btn_ext_antenna_en_sw->onClick().connect([&]() {
@@ -268,15 +276,15 @@ void PanelSwitches::init(lv_obj_t* parent)
     update_images();
 
     _img_usb_c_detect = std::make_unique<Image>(_parent);
-    _img_usb_c_detect->align(LV_ALIGN_CENTER, -627, 0);
+    _img_usb_c_detect->align(LV_ALIGN_CENTER, _pos_usb_c_detect.x, _pos_usb_c_detect.y);
     _img_usb_c_detect->setSrc(&arrow_state_on);
 
     _img_usb_a_detect = std::make_unique<Image>(_parent);
-    _img_usb_a_detect->align(LV_ALIGN_CENTER, -627, -175);
+    _img_usb_a_detect->align(LV_ALIGN_CENTER, _pos_usb_a_detect.x, _pos_usb_a_detect.y);
     _img_usb_a_detect->setSrc(&arrow_state_on);
 
     _img_hp_detect = std::make_unique<Image>(_parent);
-    _img_hp_detect->align(LV_ALIGN_CENTER, -627, 151);
+    _img_hp_detect->align(LV_ALIGN_CENTER, _pos_hp_detect.x, _pos_hp_detect.y);
     _img_hp_detect->setSrc(&arrow_state_on);
 
     _last_usb_c_detect = GetHAL()->usbCDetect();
