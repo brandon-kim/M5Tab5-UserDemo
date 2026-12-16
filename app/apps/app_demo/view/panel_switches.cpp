@@ -31,6 +31,12 @@ static const std::string _toast_msg_usb_a_connected     = "USB-A connected";
 static const std::string _toast_msg_usb_a_disconnected  = "USB-A disconnected";
 static const std::string _toast_msg_hp_connected        = "Headphone connected";
 static const std::string _toast_msg_hp_disconnected     = "Headphone disconnected";
+// Switch and plug-detect overlays: LV_ALIGN_CENTER offsets and the images cut for each background.
+// The touch area of a switch shares the offset of its image.
+struct OverlayPos_t {
+    int16_t x;
+    int16_t y;
+};
 static constexpr OverlayPos_t _pos_charge_en_sw      = {285, -73};
 static constexpr OverlayPos_t _pos_charge_qc_en_sw   = {285, -181};
 static constexpr OverlayPos_t _pos_ext_5v_en_sw      = {-107, 64};
